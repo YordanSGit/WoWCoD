@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: WoWCoD
+## Notes: Shooter-style hit markers, kill confirmed, score popups and killstreak rewards. Display only: never casts, targets or moves. /hits
+## Author: Claude for Yordan
+## Version: 1.0.0
+## OptionalDeps: PulensKit
+## SavedVariables: WoWCoDDB
+## SavedVariablesPerCharacter: WoWCoDCharDB
+## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
+
+Core.lua
+HitMarker.lua
+Options.lua
