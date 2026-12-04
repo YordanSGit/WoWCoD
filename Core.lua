@@ -11,7 +11,7 @@
 
 local addonName, ns = ...
 ns.name = addonName
-ns.version = "1.0.0"
+ns.version = "1.1.0"
 ns.title = "WoWCoD"
 _G.WoWCoD = ns -- for /dump and debugging only
 

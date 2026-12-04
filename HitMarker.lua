@@ -1,4 +1,4 @@
--- WoWCoD 1.0.0 (standalone copy of Pulen's Kit 0.7.8's hit markers):
+-- WoWCoD 1.1.0 (standalone copy of Pulen's Kit 0.7.8's hit markers):
 -- hit markers and score (Pulen's Kit 0.7.0; 0.7.1 kills, DoT hits, sounds;
 -- 0.7.3 popups fixed for Forever, kill confirmed tiers; 0.7.4 own animation
 -- and Call of Duty style text).
@@ -7,10 +7,10 @@
 -- lands (four short white bars in an X, a crisp tick sound), a red X for a
 -- kill, and arcade-style score popups: +10 a hit, +100 a kill, combo and
 -- multi-kill bonuses, a killstreak reward ladder with a banner, a running
--- session score in combat and your best session saved per character. All
--- art and sounds are our own: the X is drawn with the client's Line regions
--- (no image file), the sounds are made by tools/make_hit_sounds.py
--- (Media/*.ogg; the game only finds new files after a full restart).
+-- session score in combat and your best session saved per character. The X
+-- is drawn with the client's Line regions (no image file); the sounds are
+-- Yordan's own files in Media\ (the game only finds new files after a full
+-- restart).
 --
 -- Forever gives addons no combat log, so "you hit it" is pieced together:
 --  * Direct hits: a damaging cast of yours (UNIT_SPELLCAST_SUCCEEDED, the
@@ -94,8 +94,7 @@ local MULTI_MORE = { "MULTI KILL", 200 }               -- 4 or more
 
 -- Killstreak reward ladder: kills in a row without dying (PLAYER_DEAD or a
 -- new session resets it).
--- key: the reward's own sound, Media\custom\streaks\<key>.ogg (Yordan's
--- files, only on his PC); missing: streak.ogg.
+-- key: the reward's voice line, Media\streaks\<key>.ogg.
 local LADDER = {
     { n = 3, name = "UAV", pts = 100, key = "uav" },
     { n = 4, name = "Care Package", pts = 150, key = "care_package" },
@@ -169,14 +168,6 @@ ns.Option{ key = "hmSoundKill", label = "Sound on kills and streaks", group = G,
 ns.Option{ key = "hmDotHits", label = "Markers on DoT ticks", group = G, default = true,
     tip = "Your DoTs' damage on your target counts too: a marker, a lighter sound and +5, and it builds your combo. "
         .. "(Damage no cast of yours explains, when you're fighting on your own: yours or your demon's.)" }
-local STYLE_NAMES = { "Crisp", "Heavy", "Classic (0.7.0)", "My own files" }
-ns.Option{ key = "hmSoundStyle", label = "Hit sound", group = G, kind = "slider", default = 1,
-    min = 1, max = 4, step = 1, names = STYLE_NAMES,
-    tip = "Crisp: a sharp shooter-style tick. Heavy: punchier, with a low thump. Classic: the 0.7.0 sounds. "
-        .. "My own files: hit.ogg, kill.ogg, tick.ogg and streak.ogg that you put in "
-        .. "Interface\\AddOns\\WoWCoD\\Media\\custom\\ (the game finds new files after a restart; "
-        .. "any missing one falls back to Crisp).",
-    onChange = function() if M.Preview then M.Preview() end end }
 ns.Option{ key = "hmPopups", label = "Score popups (+10, KILL, combos)", group = G, default = true, onChange = Refresh }
 ns.Option{ key = "hmScore", label = "Session score in combat", group = G, default = true, onChange = Refresh,
     tip = "Your score since login under the marker, with your killstreak. Fades 5 s after combat. Best session: /hits status." }
@@ -193,10 +184,7 @@ ns.Option{ key = "hmVolKill", label = "Kill and killstreak volume", group = G, k
     tip = "Kill sounds, multi-kill and killstreak sounds and voice lines.",
     onChange = function() if M.PreviewKill then M.PreviewKill() end end }
 ns.Option{ key = "hmStreakVoices", label = "Killstreak voice lines", group = G, default = true,
-    tip = "Each killstreak reward plays its own sound when there's a file for it in "
-        .. "Interface\\AddOns\\WoWCoD\\Media\\custom\\streaks\\ (uav.ogg, care_package.ogg, "
-        .. "predator_missile.ogg, attack_helicopter.ogg, strafe_run.ogg, ac130.ogg, juggernaut.ogg, "
-        .. "osprey_gunner.ogg, nuke.ogg; nuke2.ogg too and one of the two plays at random). Without one: the usual streak sound." }
+    tip = "Each killstreak reward plays its own voice line (the Tactical Nuke picks one of two at random)." }
 ns.Option{ key = "hmStreakReset", label = "Reset the killstreak after", group = G, kind = "slider", default = 30,
     min = 0, max = 120, step = 5, fmt = "%d min", names = { [0] = "Never (only when you die)" },
     tip = "The killstreak starts over this many minutes after its first kill, so the rewards come back "
@@ -800,9 +788,10 @@ end
 -- Sounds
 ---------------------------------------------------------------------------
 
--- Sound files by style (hmSoundStyle): 1 Crisp, 2 Heavy, 3 Classic (the
--- 0.7.0 set), 4 your own files in Media\custom\ (any missing one: Crisp).
-local SUFFIX = { "", "_heavy", "_classic" }
+-- Yordan's own sounds are the only ones (1.1.0): hit.ogg for hits and
+-- kills, tick.ogg for DoT ticks, streaks\<reward>.ogg voice lines. There is
+-- no separate kill or multi-kill sound: a kill plays the hit marker sound.
+local FILE = { hit = "hit", tick = "tick", kill = "hit" }
 
 local function PlayFile(path)
     local ok, will = pcall(PlaySoundFile, path, ns.Get("hmMaster") and "Master" or "SFX")
@@ -826,10 +815,9 @@ local function Play(name, force)
     if not force and ns.Get("sound") == false then return end
     local v = Vol(name)
     if v <= 0 then return end
-    local style = math.floor(tonumber(ns.Get("hmSoundStyle")) or 1)
-    if style == 4 and PlayFile(At(MEDIA .. "custom\\", v) .. name .. ".ogg") then return end
-    if name == "streak" then PlayFile(At(MEDIA, v) .. "streak.ogg") return end
-    PlayFile(At(MEDIA, v) .. name .. (SUFFIX[style] or "") .. ".ogg")
+    local file = FILE[name]
+    if not file then return end -- no generic streak sound: only the voice lines
+    PlayFile(At(MEDIA, v) .. file .. ".ogg")
 end
 
 local function HitSound(name)
@@ -845,13 +833,13 @@ local function KillSound(name)
     Play(name)
 end
 
--- A killstreak reward: its own voice line if there's a file for it, else streak.ogg.
+-- A killstreak reward: its own voice line.
 local function RewardSound(r, force)
     if not force and (ns.Get("hmSoundKill") == false or ns.Get("sound") == false) then return end
     local v = Vol("streak")
     if v <= 0 then return end
     if r and r.key and ns.Get("hmStreakVoices") ~= false then
-        local dir = At(MEDIA .. "custom\\streaks\\", v)
+        local dir = At(MEDIA .. "streaks\\", v)
         -- alts: more clips as <key>2.ogg ... <key>N.ogg, one picked at random
         local pick = (r.alts or 1) > 1 and math.random(r.alts) or 1
         if pick > 1 and PlayFile(dir .. r.key .. pick .. ".ogg") then return end

@@ -2,7 +2,7 @@
 ## Title: WoWCoD
 ## Notes: Shooter-style hit markers, kill confirmed, score popups and killstreak rewards. Display only: never casts, targets or moves. /hits
 ## Author: Claude for Yordan
-## Version: 1.0.0
+## Version: 1.1.0
 ## OptionalDeps: PulensKit
 ## SavedVariables: WoWCoDDB
 ## SavedVariablesPerCharacter: WoWCoDCharDB

@@ -10,20 +10,20 @@ Display only: never casts, targets, moves or uses items.
 - Killstreak rewards with a banner and sound: 3 UAV, 4 Care Package, 5 Predator Missile, 7 Attack Helicopter, 9 Strafe Run, 12 AC-130, 15 Juggernaut, 17 Osprey Gunner, 25 Tactical Nuke. Names only, nothing in the game changes.
 - The killstreak resets when you die, and also after a set time from its first kill (setting "Reset the killstreak after": 5 to 120 min, or Never; default 30).
 - Session score under the marker in combat; best session saved per character.
-- Hit sounds: Crisp, Heavy, Classic, or your own files. Volume sliders for hits and for kills / killstreaks.
+- Sounds: Yordan's own Call of Duty sounds only (1.1.0): the hit marker for hits and kills, a tick for DoT ticks, and a voice line for each killstreak (the Tactical Nuke picks one of two). Volume sliders for hits and for kills / killstreaks.
 
 Forever gives addons no combat log and hides combat amounts, so hits are pieced together from your casts and `UNIT_COMBAT` on your target, and kills from kill, death and XP events. `/hits status` shows which way it's working.
 
 ## Install
-Copy this folder into `_forever_\Interface\AddOns\WoWCoD\` (only `WoWCoD.toc`, the `.lua` files and `Media\` are needed) while logged out, then start the game. **A full game restart is needed the first time** (the game only finds new sound and font files after a restart).
+Copy this folder into `_forever_\Interface\AddOns\WoWCoD\` (the `.toc`, the `.lua` files and `Media\`) while logged out, then start the game. **A full game restart is needed the first time** (the game only finds new sound and font files after a restart).
 
 If Pulen's Kit is installed, WoWCoD copies its hit marker settings, marker and banner positions and best score on first login (Pulen's Kit's own data is only read). Pulen's Kit keeps its own copy of the hit markers: if both are on, WoWCoD says so at login. Untick "Hit markers and score" in one of them (`/pk` > Hit markers, or `/hits`) so markers don't play twice.
 
-## Your own sounds
-Put them in `Media\custom\` (never in this repo):
-- `hit.ogg`, `kill.ogg`, `tick.ogg`, `streak.ogg`, picked with the "Hit sound: My own files" setting (a missing one falls back to Crisp).
-- `streaks\<reward>.ogg` voice lines: `uav`, `care_package`, `predator_missile`, `attack_helicopter`, `strafe_run`, `ac130`, `juggernaut`, `osprey_gunner`, `nuke` (and `nuke2`, one of the two at random).
-- Quieter copies for the volume sliders go in `v10` ... `v90` folders beside each file (same names).
+## Sounds
+In `Media\` (this repo is private: the clips are Activision's):
+- `hit.ogg` (hits and kills), `tick.ogg` (DoT ticks)
+- `streaks\<reward>.ogg` voice lines: `uav`, `care_package`, `predator_missile`, `attack_helicopter`, `strafe_run`, `ac130`, `juggernaut`, `osprey_gunner`, `nuke` and `nuke2` (one of the two at random)
+- Quieter copies for the volume sliders in `v10` ... `v90` folders beside each (same names).
 - Converting from mp3: `ffmpeg -i in.mp3 -map 0:a -c:a libvorbis out.ogg` (`-map 0:a` drops cover art, which otherwise stops WoW playing the file).
 
 ## Commands
@@ -34,5 +34,5 @@ Put them in `Media\custom\` (never in this repo):
 - `/hits reset` clear this character's best score
 - `/hits trace on|off`, `/hits debug`. Errors and the detection trace are kept in `WTF\...\SavedVariables\WoWCoD.lua`.
 
-## Sounds and font
-All built-in sounds are original, made by `tools/make_hit_sounds.py` (numpy + ffmpeg). Font: Barlow Condensed (SIL Open Font License, `Media/Fonts/OFL-BarlowCondensed.txt`).
+## Font
+Barlow Condensed (SIL Open Font License, `Media/Fonts/OFL-BarlowCondensed.txt`).
