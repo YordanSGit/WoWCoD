@@ -1,5 +1,5 @@
--- WoWCoD (1.0.0, split out of Pulen's Kit 0.7.8): hit markers
--- and score (Pulen's Kit 0.7.0; 0.7.1 kills, DoT hits, sounds;
+-- WoWCoD 1.0.0 (standalone copy of Pulen's Kit 0.7.8's hit markers):
+-- hit markers and score (Pulen's Kit 0.7.0; 0.7.1 kills, DoT hits, sounds;
 -- 0.7.3 popups fixed for Forever, kill confirmed tiers; 0.7.4 own animation
 -- and Call of Duty style text).
 --

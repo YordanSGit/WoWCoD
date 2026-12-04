@@ -1,4 +1,4 @@
--- WoWCoD: shared core (split out of Pulen's Kit 0.7.8).
+-- WoWCoD: shared core (hit markers from Pulen's Kit 0.7.8, standalone).
 --
 -- Forever runs a modern client with "secret values": in combat many API
 -- returns (auras, cooldowns, health, combat amounts) come back as secrets
@@ -247,7 +247,7 @@ function ns.Set(key, value)
 end
 
 ---------------------------------------------------------------------------
--- First load: take over the hit marker settings, frame positions and best
+-- First load: copy the hit marker settings, frame positions and best
 -- score from Pulen's Kit (0.7.x), read from its data in memory. Its saved
 -- file is never written by us. Runs once per account / per character.
 ---------------------------------------------------------------------------
@@ -332,11 +332,19 @@ ns.On("PLAYER_LOGIN", function()
     ns.inCombat = InCombatLockdown() and true or false
     RunAll("OnLogin")
     if ns.importedNote then
-        ns.After(6, function() ns.Print("took over your hit marker settings from Pulen's Kit. /hits for settings, /hits help for commands.") end)
+        ns.After(6, function() ns.Print("copied your hit marker settings from Pulen's Kit. /hits for settings, /hits help for commands.") end)
     elseif not ns.db.hintShown then
         ns.After(6, function() ns.Print("/hits for settings, /hits help for commands.") end)
     end
     ns.db.hintShown = true
+    -- Pulen's Kit has its own copy of these hit markers: say so if both are on.
+    local kit = type(_G.PulensKitDB) == "table" and type(_G.PulensKitDB.opt) == "table" and _G.PulensKitDB.opt
+    if kit and kit.hmEnabled ~= false and ns.Get("hmEnabled") ~= false then
+        ns.After(8, function()
+            ns.Print("Pulen's Kit's own hit markers are on too, so you'd see and hear every marker twice. "
+                .. "Untick one: /pk > Hit markers > \"Hit markers and score\", or /hits > \"Hit markers and score\".")
+        end)
+    end
 end)
 
 ---------------------------------------------------------------------------

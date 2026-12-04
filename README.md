@@ -1,6 +1,6 @@
 # WoWCoD
 
-Call of Duty style hit markers and killstreaks for **World of Warcraft: Forever** (interface 16001). Split out of Pulen's Kit 0.7.8 so it runs on its own.
+Call of Duty style hit markers and killstreaks for **World of Warcraft: Forever** (interface 16001). The hit markers from Pulen's Kit 0.7.8 as an addon of their own.
 
 Display only: never casts, targets, moves or uses items.
 
@@ -17,7 +17,7 @@ Forever gives addons no combat log and hides combat amounts, so hits are pieced 
 ## Install
 Copy this folder into `_forever_\Interface\AddOns\WoWCoD\` (only `WoWCoD.toc`, the `.lua` files and `Media\` are needed) while logged out, then start the game. **A full game restart is needed the first time** (the game only finds new sound and font files after a restart).
 
-If Pulen's Kit (0.7.x) is installed, WoWCoD takes over its hit marker settings, marker and banner positions and best score on first login. Pulen's Kit 0.8.0 and later has no hit markers of its own, so the two never run twice.
+If Pulen's Kit is installed, WoWCoD copies its hit marker settings, marker and banner positions and best score on first login (Pulen's Kit's own data is only read). Pulen's Kit keeps its own copy of the hit markers: if both are on, WoWCoD says so at login. Untick "Hit markers and score" in one of them (`/pk` > Hit markers, or `/hits`) so markers don't play twice.
 
 ## Your own sounds
 Put them in `Media\custom\` (never in this repo):
